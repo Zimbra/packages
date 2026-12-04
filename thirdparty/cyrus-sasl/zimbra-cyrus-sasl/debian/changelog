@@ -1,3 +1,9 @@
+zimbra-cyrus-sasl (VERSION-1zimbra8.7b5ZAPPEND) unstable; urgency=medium
+
+  * ZBUG-5668, Fix SMTP Submission allows authentication when zimbraPasswordMustChange is set
+
+ -- Zimbra Packaging Services <packaging-devel@zimbra.com>  Fri, 04 Dec 2026 05:12:55 +0000
+
 zimbra-cyrus-sasl (VERSION-1zimbra8.7b4ZAPPEND) unstable; urgency=medium
 
   * ZBUG-3355, Upgraded OpenSSL to 3.0.9
