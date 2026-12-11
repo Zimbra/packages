@@ -1,7 +1,6 @@
-Index: cyrus-sasl-2.1.26/saslauthd/auth_zimbra.c
-===================================================================
---- /dev/null	1970-01-01 00:00:00.000000000 +0000
-+++ cyrus-sasl-2.1.26/saslauthd/auth_zimbra.c	2016-01-10 13:31:46.002679956 +0000
+diff -ruN source-cyrus/saslauthd/auth_zimbra.c target-cyrus/saslauthd/auth_zimbra.c
+--- source-cyrus/saslauthd/auth_zimbra.c	1970-01-01 05:30:00
++++ target-cyrus/saslauthd/auth_zimbra.c	2026-12-04 16:33:14
 @@ -0,0 +1,157 @@
 +/* MODULE: auth_zimbra */
 +
@@ -139,7 +138,7 @@ Index: cyrus-sasl-2.1.26/saslauthd/auth_zimbra.c
 +        return strdup("OK");
 +    } else {
 +        syslog(LOG_INFO, "auth_zimbra: %s auth failed: %s", user, hti.error);
-+        return strdup("NO");
++        return strdup("NO zimbra auth failed");
 +    }
 +}
 +
@@ -214,11 +213,10 @@ Index: cyrus-sasl-2.1.26/saslauthd/mechanisms.c
      {	0,		0,			0 }
  };
  
-Index: cyrus-sasl-2.1.26/saslauthd/zmauth.c
-===================================================================
---- /dev/null	1970-01-01 00:00:00.000000000 +0000
-+++ cyrus-sasl-2.1.26/saslauthd/zmauth.c	2016-01-10 13:31:46.002679956 +0000
-@@ -0,0 +1,348 @@
+diff -ruN source-cyrus/saslauthd/zmauth.c target-cyrus/saslauthd/zmauth.c
+--- source-cyrus/saslauthd/zmauth.c	1970-01-01 05:30:00
++++ target-cyrus/saslauthd/zmauth.c	2026-12-04 16:33:03
+@@ -0,0 +1,371 @@
 +/*
 + * Do an auth (SOAP) request against a zimbra server.
 + */
@@ -245,6 +243,7 @@ Index: cyrus-sasl-2.1.26/saslauthd/zmauth.c
 +#define ZIMBRA_ACCOUNT_PREFIX "la"
 +#define ZIMBRA_ACCOUNT_HREF "urn:zimbraAccount"
 +#define EXPR_AUTH_TOKEN "//la:AuthResponse/la:authToken"
++#define EXPR_RESET_PASSWORD "//la:AuthResponse/la:resetPassword"
 +
 +#define SOAP_PREFIX "soap"
 +#define SOAP_HREF "http://www.w3.org/2003/05/soap-envelope"
@@ -262,7 +261,7 @@ Index: cyrus-sasl-2.1.26/saslauthd/zmauth.c
 +}
 +
 +static int
-+auth_parse_response(zmpostinfo *hti, zmbuffer *buffer) 
++auth_parse_response(zmpostinfo *hti, zmbuffer *buffer, const char *login)
 +{
 +  int auth = 0; /* not authenticated */
 +  xmlNodePtr iter;
@@ -270,6 +269,7 @@ Index: cyrus-sasl-2.1.26/saslauthd/zmauth.c
 +  xmlXPathContextPtr ctxt = NULL;
 +  xmlXPathObjectPtr authobj = NULL;
 +  xmlXPathObjectPtr faultobj = NULL;
++  xmlXPathObjectPtr resetpwdobj = NULL;
 +
 +  doc = xmlReadMemory(buffer->data, buffer->length, "noname.xml", NULL, 0);
 +
@@ -304,6 +304,24 @@ Index: cyrus-sasl-2.1.26/saslauthd/zmauth.c
 +  }
 +
 +  if (authobj->nodesetval != NULL && authobj->nodesetval->nodeNr == 1) {
++    /* Check if the token is restricted for password reset */
++    resetpwdobj = xmlXPathEvalExpression((const xmlChar *)EXPR_RESET_PASSWORD, ctxt);
++    if (resetpwdobj->nodesetval != NULL && resetpwdobj->nodesetval != NULL &&
++        resetpwdobj->nodesetval->nodeNr > 0) {
++      xmlNodePtr node = resetpwdobj->nodesetval->nodeTab[0];
++      xmlChar *val = xmlNodeGetContent(node);
++
++      if (val != NULL) {
++        if (xmlStrcasecmp(val, (const xmlChar *)"true") == 0 ||
++            xmlStrcmp(val, (const xmlChar *)"1") == 0) {
++          syslog(LOG_ERR, "auth_zimbra: user %s password expired or change required", login);
++          xmlFree(val);
++          auth = 0;
++          goto leave;
++        }
++        xmlFree(val);
++      }
++    }
 +    /* authenticated! */
 +    auth = 1;
 +    goto leave;
@@ -344,6 +362,9 @@ Index: cyrus-sasl-2.1.26/saslauthd/zmauth.c
 +  }
 +  if (faultobj) {
 +    xmlXPathFreeObject(faultobj);
++  }
++  if (resetpwdobj) {
++    xmlXPathFreeObject(resetpwdobj);
 +  }
 +  if (ctxt) {
 +    xmlXPathFreeContext(ctxt);
@@ -511,7 +532,7 @@ Index: cyrus-sasl-2.1.26/saslauthd/zmauth.c
 +    goto leave;
 +  }
 +
-+  auth = auth_parse_response(hti, buffer);
++  auth = auth_parse_response(hti, buffer, user);
 +
 + leave:
 +  if (body) {
