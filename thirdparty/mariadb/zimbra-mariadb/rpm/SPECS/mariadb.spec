@@ -1,10 +1,9 @@
 Summary:            Zimbra's MariaDB build
 Name:               zimbra-mariadb
 Version:            VERSION
-Release:            1zimbra8.7b3ZAPPEND
+Release:            1zimbra10.1b1ZAPPEND
 License:            GPLv2
 Source:             %{name}-%{version}.tar.gz
-Patch0:             mariadb.patch
 BuildRequires:      libaio-devel
 BuildRequires:      ncurses-devel
 BuildRequires:      zimbra-openssl-devel = 1.0.2t-1zimbra8.7b2ZAPPEND
@@ -18,16 +17,17 @@ The Zimbra MariaDB build for SQL database storage
 
 %prep
 %setup -n mariadb-%{version}
-%patch0 -p1
 
 %define debug_package %{nil}
 
 %build
-LDFLAGS="-Wl,-rpath,OZCL:OZCL/mysql"; export LDFLAGS; \
+LDFLAGS="-Wl,-rpath,OZCL"; export LDFLAGS; \
 CFLAGS="-O3 -fno-omit-frame-pointer -pipe -Wall -Wno-uninitialized -DNDEBUG"; export CFLAGS; \
 /usr/bin/cmake . \
   -DCMAKE_CXX_STANDARD=11 \
-  -DBUILD_CONFIG=mysql_release \
+  -DBUILD_TYPE=mysql_release \
+  -DPLUGIN_AUTH_PAM=NO \
+  -DPLUGIN_AUTH_PAM_V1=NO \
   -DCOMPILATION_COMMENT="Zimbra MariaDB binary distribution" \
   -DCMAKE_BUILD_WITH_INSTALL_RPATH=FALSE  \
   -DCMAKE_INSTALL_PREFIX="OZC" \
@@ -52,6 +52,7 @@ CFLAGS="-O3 -fno-omit-frame-pointer -pipe -Wall -Wno-uninitialized -DNDEBUG"; ex
   -DPLUGIN_SPHINX=NO \
   -DPLUGIN_SPIDER=NO \
   -DPLUGIN_TOKUDB=NO \
+  -DPLUGIN_DUCKDB=NO \
   -DINSTALL_DOCDIR=share/mysql/docs \
   -DINSTALL_DOCREADMEDIR=share/mysql/docs \
   -DINSTALL_INFODIR=share/mysql/docs \
@@ -71,14 +72,12 @@ rm -rf ${RPM_BUILD_ROOT}OZC/mysql-test
 rm -rf ${RPM_BUILD_ROOT}OZC/sql-bench
 rm -rf ${RPM_BUILD_ROOT}OZC/support-files
 rm -f ${RPM_BUILD_ROOT}OZC/sbin/rcmysql
-rm -f ${RPM_BUILD_ROOT}OZCL/libmysqlclient_r.so.18
-rm -f ${RPM_BUILD_ROOT}OZCL/libmysqlclient_r.so.18.0.0
 cd ${RPM_BUILD_ROOT}OZCL && \
+cp libmysqlclient.so libmysqlclient.so.18 && \
+cp libmysqlclient.so libmysqlclient.so.18.0.0 && \
 ln -s libmysqlclient.so.18.0.0 libmysqlclient_r.so.18.0.0 && \
-ln -s libmysqlclient.so.18 libmysqlclient_r.so.18
-mkdir -p ${RPM_BUILD_ROOT}OZCL/mysql && sudo chmod 755 -R ${RPM_BUILD_ROOT}OZCL/mysql
-cp -r /opt/zimbra/common/lib/libssl.so.1.0.0 /opt/zimbra/common/lib/libcrypto.so.1.0.0 ${RPM_BUILD_ROOT}OZCL/mysql/
-sudo chmod 755 -R ${RPM_BUILD_ROOT}OZCL/mysql
+ln -s libmysqlclient.so.18 libmysqlclient_r.so.18 && \
+mv libmariadb.so.3 libmariadb_r.so.3
 
 %package libs
 Summary:        MariaDB Libaries
@@ -108,7 +107,8 @@ OZCS
 %defattr(-,root,root)
 OZCL/*.so.*
 OZCL/plugin
-OZCL/mysql
+OZCL/pkgconfig/libmariadb.pc
+OZCL/pkgconfig/mariadb.pc
 
 %files devel
 %defattr(-,root,root)
@@ -119,6 +119,8 @@ OZCI
 OZCS/man/man1/mysql_config.1
 
 %changelog
+* Fri Dec 18 2026 Zimbra Packaging Services <packaging-devel@zimbra.com>
+- ZCS-22370 : Upgraded mariadb to 13.1.0
 * Fri Dec 02 2020 Zimbra Packaging Services <packaging-devel@zimbra.com> - VERSION-1zimbra8.7b3ZAPPEND
 - Upgraded dependency openssl to 1.1.1h
 * Thu Sep 17 2020 Zimbra Packaging Services <packaging-devel@zimbra.com>
