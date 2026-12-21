@@ -102,6 +102,7 @@ OZC/sbin
 OZCS
 %exclude OZCB/mysql_config
 %exclude OZCS/man/man1/mysql_config.1
+%exclude OZC/mariadb-test
 
 %files libs
 %defattr(-,root,root)
