@@ -97,6 +97,7 @@ references:
       - *setup_pkg_repo_step
       - run:
           name: Build Packages
+          no_output_timeout: 30m
           command: bash packaging-ci/build-packages.sh packages_to_build.txt
       - run:
           name: Build summary
