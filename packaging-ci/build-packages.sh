@@ -102,15 +102,6 @@ install_build_tooling() {
     fi
     [ "${#missing[@]}" -eq 0 ] || install_package_deps "${missing[@]}"
   elif command -v yum >/dev/null 2>&1; then
-    OS_VERSION=$(rpm -E %{rhel})
-    if [ "$OS_VERSION" = "8" ]; then
-      sudo sed -i \
-        -e 's/^mirrorlist=/#mirrorlist=/' \
-        -e 's/^metalink=/#metalink=/' \
-        -e 's|^#baseurl=http://mirror.centos.org|baseurl=https://vault.centos.org|' \
-        /etc/yum.repos.d/*.repo
-    fi
-
     if have_rpm_build_tools; then
       if command -v createrepo_c >/dev/null 2>&1; then
         echo "Build tools ready: rpmbuild, createrepo_c"
