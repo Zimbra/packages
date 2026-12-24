@@ -9,7 +9,7 @@ BuildRequires:      zimbra-cyrus-sasl-devel >= 2.1.28-1zimbra8.7b4ZAPPEND
 BuildRequires:      zimbra-openssl-devel >= 3.5.1-1zimbra8.8b1ZAPPEND
 BuildRequires:      zimbra-mariadb-devel >= 13.1.0-1zimbra10.1b1ZAPPEND
 BuildRequires:      zimbra-lmdb-devel >= 2.5.17-1zimbra10.0b2ZAPPEND
-BuildRequires:      pcre-devel
+BuildRequires:      pcre-devel, libicu-devel
 Requires:           pcre, libicu
 Requires:           zimbra-openldap-libs >= 2.5.17-1zimbra10.0b2ZAPPEND, zimbra-mta-base
 Requires:           zimbra-cyrus-sasl >= 2.1.28-1zimbra8.7b4ZAPPEND, zimbra-mariadb >= 13.1.0-1zimbra10.1b1ZAPPEND

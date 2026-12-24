@@ -209,7 +209,7 @@ jobs:
     working_directory: ~/packages
     shell: /bin/bash -eo pipefail
     docker:
-      - image: $DOCKER_REGISTRY/zm-base-os:devcore-rocky-linux-8
+      - image: $DOCKER_REGISTRY/zm-base-os:devcore-centos-8
         auth:
           username: $DOCKER_USER
           password: $DOCKER_PASS
