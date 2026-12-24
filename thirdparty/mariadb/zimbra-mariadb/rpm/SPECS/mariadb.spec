@@ -6,8 +6,8 @@ License:            GPLv2
 Source:             %{name}-%{version}.tar.gz
 BuildRequires:      libaio-devel
 BuildRequires:      ncurses-devel
-BuildRequires:      zimbra-openssl-devel = 1.0.2t-1zimbra8.7b2ZAPPEND
-Requires:           libaio, zimbra-openssl-libs >= 1.1.1h-1zimbra8.7b3ZAPPEND, zimbra-base
+BuildRequires:      zimbra-openssl-devel >= 3.5.1-1zimbra8.8b1ZAPPEND
+Requires:           libaio, zimbra-openssl-libs >= 3.5.1-1zimbra8.8b1ZAPPEND, zimbra-base
 Requires:           zimbra-mariadb-libs = %{version}-%{release}, ncurses-libs, perl
 AutoReqProv:        no
 URL:                https://www.mariadb.org/
