@@ -25,6 +25,16 @@ pkgadd_rpm:
 	$(PKG_EXTRACT) zimbra-base zimbra-openssl-$(PKG_DEV) cmake libaio-devel ncurses-devel
 
 pkgadd_deb:
+	@if [ "$(BUILD_PLATFORM)" = "UBUNTU20_64" ]; then \
+		echo "--- Upgrading CMake for Ubuntu 20 (MariaDB 13.1 compatibility) ---"; \
+		sudo apt-get update -qq; \
+		sudo apt-get install -y apt-transport-https ca-certificates gnupg software-properties-common; \
+		wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/null | gpg --dearmor - | sudo tee /etc/apt/trusted.gpg.d/kitware.gpg >/dev/null; \
+		sudo apt-add-repository "deb https://apt.kitware.com/ubuntu/ focal main"; \
+		sudo apt-get update -qq; \
+		sudo apt-get install -y cmake; \
+		echo "CMake upgraded to $$(cmake --version | head -1)"; \
+	fi
 	$(PKG_EXTRACT) zimbra-base zimbra-openssl-$(PKG_DEV) cmake libaio-dev libncurses5-dev
 	
 pkgrm: pkgrm%
@@ -62,5 +72,16 @@ build_deb:
 	$(TAR) xfz ../$(z_tgz) --strip-components=1 --exclude=debian && \
 	$(PKG_BUILD)
 
-clean: pkgrm
+clean: pkgrm cleanup_cmake
 	$(generic-clean)
+
+cleanup_cmake:
+	@if [ "$(BUILD_PLATFORM)" = "UBUNTU20_64" ]; then \
+		echo "--- Restoring default CMake for Ubuntu 20 ---"; \
+		sudo apt-get remove -y cmake kitware-archive-keyring 2>/dev/null || true; \
+		sudo apt-add-repository --remove "deb https://apt.kitware.com/ubuntu/ focal main" 2>/dev/null || true; \
+		sudo rm -f /etc/apt/trusted.gpg.d/kitware.gpg; \
+		sudo apt-get update -qq; \
+		sudo apt-get install -y cmake; \
+		echo "CMake restored to default: $$(cmake --version | head -1)"; \
+	fi

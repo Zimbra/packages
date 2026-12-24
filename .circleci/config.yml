@@ -209,7 +209,7 @@ jobs:
     working_directory: ~/packages
     shell: /bin/bash -eo pipefail
     docker:
-      - image: $DOCKER_REGISTRY/zm-base-os:devcore-centos-8
+      - image: $DOCKER_REGISTRY/zm-base-os:devcore-rocky-linux-8
         auth:
           username: $DOCKER_USER
           password: $DOCKER_PASS
@@ -251,6 +251,11 @@ workflows:
             - checkout_and_resolve
           context:
             - docker-dev-registry
+      - build_u20:
+          requires:
+            - checkout_and_resolve
+          context:
+            - docker-dev-registry
       - build_c9:
           requires:
             - checkout_and_resolve
@@ -265,6 +270,7 @@ workflows:
           requires:
             - build_u24
             - build_u22
+            - build_u20
             - build_c9
             - build_c8
           context:
@@ -290,6 +296,11 @@ workflows:
             - checkout_and_resolve
           context:
             - docker-dev-registry
+      - build_u20:
+          requires:
+            - checkout_and_resolve
+          context:
+            - docker-dev-registry
       - build_c9:
           requires:
             - checkout_and_resolve
@@ -305,6 +316,7 @@ workflows:
           requires:
             - build_u24
             - build_u22
+            - build_u20
             - build_c9
             - build_c8
       - deploy_s3:
