@@ -1,0 +1,3 @@
+osdeps.UBUNTU24_64 := libnsl-dev
+osdeps.UBUNTU22_64 := libnsl-dev
+osdeps.UBUNTU20_64 := libc6-dev

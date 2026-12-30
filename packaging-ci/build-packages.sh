@@ -109,6 +109,16 @@ install_build_tooling() {
         -e 's/^metalink=/#metalink=/' \
         -e 's|^#baseurl=http://mirror.centos.org|baseurl=https://vault.centos.org|' \
         /etc/yum.repos.d/*.repo
+
+      # Install dnf-plugins-core and enable powertools repository for CentOS 8 / Rocky 8
+      echo "Installing dnf-plugins-core and enabling powertools repository..."
+      sudo yum install -y dnf-plugins-core
+      sudo yum config-manager --set-enabled powertools
+    elif [ "$OS_VERSION" = "9" ]; then
+      # Install dnf-plugins-core and enable crb repository for CentOS 9 / Rocky 9
+      echo "Installing dnf-plugins-core and enabling crb repository..."
+      sudo yum install -y dnf-plugins-core
+      sudo yum config-manager --set-enabled crb
     fi
 
     if have_rpm_build_tools; then
